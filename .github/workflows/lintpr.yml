@@ -1,6 +1,7 @@
 name: "Lint Pull Request"
+# pull_request, not pull_request_target: GitHub blocks the latter in public repositories.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited
@@ -12,14 +13,15 @@ jobs:
     name: Validate Pull Request title
     runs-on: ubuntu-latest
     steps:
-      - uses: amannn/action-semantic-pull-request@v5
+      - uses: amannn/action-semantic-pull-request@v6
         id: lint_pr_title
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: marocchino/sticky-pull-request-comment@v2
+      - uses: marocchino/sticky-pull-request-comment@v4
         # When the previous steps fails, the workflow would stop. By adding this
         # condition you can continue the execution with the populated error message.
-        if: always() && (steps.lint_pr_title.outputs.error_message != null)
+        # Pull requests from forks get a read-only token, so they get no comment.
+        if: always() && (steps.lint_pr_title.outputs.error_message != null) && github.event.pull_request.head.repo.full_name == github.repository
         with:
           header: pr-title-lint-error
           message: |
@@ -33,8 +35,8 @@ jobs:
             ${{ steps.lint_pr_title.outputs.error_message }}
             ```
       # Delete a previous comment when the issue has been resolved
-      - if: ${{ steps.lint_pr_title.outputs.error_message == null }}
-        uses: marocchino/sticky-pull-request-comment@v2
+      - if: ${{ steps.lint_pr_title.outputs.error_message == null && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: pr-title-lint-error
           delete: true

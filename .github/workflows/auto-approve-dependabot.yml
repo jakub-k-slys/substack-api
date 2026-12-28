@@ -1,25 +1,63 @@
 name: Auto-approve Dependabot
-on: pull_request_target
+# Runs after the test workflow has finished on a pull request. GitHub blocks
+# pull_request_target in public repositories (since 2026-12-02), and a pull_request run started by
+# Dependabot gets no Actions secrets; workflow_run has neither limit.
+# The job never checks out or runs code from the pull request.
+on:
+  workflow_run:
+    workflows: ["Build & Test"]
+    types: [completed]
 
 permissions:
-    contents: write
-    pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
-    auto-merge:
-        name: Approve and merge PR
-        runs-on: ubuntu-latest
-        if: github.event.pull_request.user.login == 'dependabot[bot]'
-        steps:
-            - name: Mint a GitHub App installation token
-              uses: actions/create-github-app-token@v3
-              id: app-token
-              with:
-                  client-id: ${{ secrets.CLIENT_ID }}
-                  private-key: ${{ secrets.APP_PRIVATE_KEY }}
-            - name: Approve and enable auto-merge
-              uses: fastify/github-action-merge-dependabot@v3
-              with:
-                  github-token: ${{ steps.app-token.outputs.token }}
-                  merge-method: merge
-                  use-github-auto-merge: true
+  auto-merge:
+    name: Approve and merge PR
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    env:
+      REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      # Only an open pull request by Dependabot whose head is the tested commit.
+      - name: Find the Dependabot pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '
+            [.[] | select(.state == "open" and .user.login == "dependabot[bot]"
+              and .head.sha == env.HEAD_SHA)][0].number // empty')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      # A merge made with the App token starts the push workflows on main; GITHUB_TOKEN would not.
+      - name: Mint a GitHub App installation token
+        if: steps.pr.outputs.number != ''
+        uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ secrets.CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          # github-actions updates change .github/workflows/*; an App cannot merge those without it.
+          permission-workflows: write
+      - name: Approve and merge
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          gh pr review "$PR_NUMBER" --repo "$REPO" --approve
+          # Merges now, or leaves auto-merge on while another required check is still running.
+          # Retried because GitHub needs a moment to register the approval.
+          for attempt in 1 2 3; do
+            gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --merge --match-head-commit "$HEAD_SHA" && exit 0
+            sleep 10
+          done
+          exit 1
