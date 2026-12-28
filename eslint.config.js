@@ -9,6 +9,12 @@ export default [
     ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'samples/**']
   },
   {
+    // `new Error(message, { cause })` needs lib es2022; this package compiles for es2018.
+    rules: {
+      'preserve-caught-error': 'off'
+    }
+  },
+  {
     files: ['jest.config.js', 'jest.e2e.config.js'],
     languageOptions: {
       sourceType: 'module',
