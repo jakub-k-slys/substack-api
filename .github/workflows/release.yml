@@ -21,16 +21,16 @@ jobs:
               with:
                   client-id: ${{ secrets.CLIENT_ID }}
                   private-key: ${{ secrets.APP_PRIVATE_KEY }}
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
                   persist-credentials: false
                   fetch-depth: 0
                   ref: ${{ github.ref_name }}
                   token: ${{ steps.app-token.outputs.token }}
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@v6
               with:
                   version: 10
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   # node 24 ships npm >= 11.5.1, required for the `npm publish`
                   # step to complete OIDC trusted publishing (node 20 ships
@@ -40,7 +40,7 @@ jobs:
             - name: Install
               run: pnpm install
             - name: Semantic Release
-              uses: cycjimmy/semantic-release-action@v6
+              uses: cycjimmy/semantic-release-action@v8
               id: semantic
               with:
                   tag_format: ${version}
