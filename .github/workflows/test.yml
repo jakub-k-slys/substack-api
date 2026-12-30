@@ -20,11 +20,11 @@ jobs:
                     - '1'
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
+              uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
               with:
                   version: 10
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: 24
                   cache: 'pnpm'
@@ -42,11 +42,11 @@ jobs:
                     - '1'
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
+              uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
               with:
                   version: 10
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: 24
                   cache: 'pnpm'
@@ -56,7 +56,7 @@ jobs:
               run: pnpm test:unit
             - name: Upload test results
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v7
               with:
                 name: unit-test-results
                 path: |
@@ -64,7 +64,7 @@ jobs:
                   junit.xml
 
             - name: Upload coverage to Codecov
-              uses: codecov/codecov-action@v3
+              uses: codecov/codecov-action@v7
               with:
                 token: ${{ secrets.CODECOV_TOKEN }}
                 files: ./coverage/lcov.info
@@ -82,11 +82,11 @@ jobs:
                     - '1'
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
+              uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
               with:
                   version: 10
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: 24
                   cache: 'pnpm'
@@ -96,7 +96,7 @@ jobs:
               run: pnpm test:integration
             - name: Upload integration test results
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v7
               with:
                 name: integration-test-results
                 path: |
@@ -111,11 +111,11 @@ jobs:
                     - '1'
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
+              uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
               with:
                   version: 10
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: 24
                   cache: 'pnpm'
@@ -136,11 +136,11 @@ jobs:
                     - '1'
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
+              uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
               with:
                   version: 10
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: 24
                   cache: 'pnpm'
@@ -154,7 +154,7 @@ jobs:
                 SUBSTACK_HOSTNAME: ${{ secrets.SUBSTACK_HOSTNAME }}
             - name: Upload E2E test results
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v7
               with:
                 name: e2e-test-results
                 path: |
