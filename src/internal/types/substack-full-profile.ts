@@ -9,7 +9,7 @@ export const SubstackFullProfileCodec = t.intersection([
     id: t.number,
     name: t.string,
     handle: t.string,
-    photo_url: t.string
+    photo_url: t.union([t.string, t.null])
   }),
   t.partial({
     bio: t.string

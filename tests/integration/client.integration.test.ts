@@ -80,6 +80,13 @@ describe('SubstackClient Integration Tests', () => {
         expect(profile.bio).toBeTruthy()
       })
 
+      test('should return an empty avatar URL for a profile without a photo', async () => {
+        const profile = await client.profileForSlug('nophoto')
+
+        expect(profile.handle).toBe('nophoto')
+        expect(profile.avatarUrl).toBe('')
+      })
+
       test('should handle profileForSlug method use case workflow', async () => {
         // Integration test covering full profileForSlug workflow
         const testSlug = 'jakubslys'
